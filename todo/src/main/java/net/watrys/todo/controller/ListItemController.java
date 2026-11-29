@@ -1,7 +1,6 @@
 package net.watrys.todo.controller;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -18,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -99,10 +99,6 @@ public class ListItemController implements ListItemApi {
         return OffsetDateTime.ofInstant(instant, ZoneId.systemDefault());
     }
 
-    public ResponseEntity<ListItem> getListItem(@NotNull @Valid long listItemId) {
-        return null;
-    }
-
     private net.watrys.todo.model.ListItem dtoToEntity(net.watrys.todo.dto.ListItem dto) {
         net.watrys.todo.model.ListItem entity = new net.watrys.todo.model.ListItem();
         return mergeDtoToEntity(dto, entity);
@@ -176,6 +172,7 @@ public class ListItemController implements ListItemApi {
     }
 
     @Override
+    @PutMapping("/{id}")
     public ResponseEntity<ListItem> updateListItem(Long id, @Valid ListItem listItem) {
         net.watrys.todo.model.ListItem savedList = repository.getReferenceById(id);
         savedList = mergeDtoToEntity(listItem, savedList);
@@ -183,9 +180,6 @@ public class ListItemController implements ListItemApi {
 
         ListItem dto = entityToDto(savedList);
 
-        EntityModel<net.watrys.todo.model.ListItem> entityModel = assembler.toModel(savedList);
-        return ResponseEntity.created(
-                        entityModel.getRequiredLink(IanaLinkRelations.SELF).toUri())
-                .body(dto);
+        return ResponseEntity.ok(dto);
     }
 }
