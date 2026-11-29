@@ -282,7 +282,7 @@ paths:
 
   /api/list-items/{id}:
     get:
-      summary: List all items for a todo list
+      summary: Get a specific list item in a Todo list.
       tags:
         - "ListItem"
       operationId: getListItem
