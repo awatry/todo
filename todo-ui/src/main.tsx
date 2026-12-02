@@ -1,4 +1,4 @@
-import SortableListItem from '@/components/SortableListItem';
+import SortableTodoList from '@/components/SortableTodoList';
 
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -89,7 +89,7 @@ function Home() {
         <SortableContext items={todoLists.map((l) => l.id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-2">
             {todoLists.map((todoList) => (
-              <SortableListItem key={todoList.id} id={todoList.id} title={todoList.title} />
+              <SortableTodoList key={todoList.id} id={todoList.id} title={todoList.title} />
             ))}
           </div>
         </SortableContext>

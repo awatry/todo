@@ -25,7 +25,7 @@ todo-ui/
     │   ├── TodoList.tsx          # Main UI component (list, add, toggle, delete, drag-sort)
     │   ├── CreateTodoList.tsx    # "Create New Todo List" form
     │   ├── CreateListItem.tsx    # "Create New List Item" form (child of the viewed list)
-    │   ├── SortableListItem.tsx  # Draggable/indented list item row
+    │   ├── SortableTodoList.tsx  # Draggable/indented todo list row
     │   └── RouteDisplay.tsx      # Breadcrumb navigation from the current hash route
     └── __tests__/
         └── dummy.test.ts # Sample Vitest test
@@ -61,7 +61,7 @@ loaded directly as an ES module.
   (`POST /api/list-items`); prompts for title, type (`SECTION` / `LIST_ITEM`),
   optional itemText, and position, and creates the item as a top-level child of
   the todo list being viewed (the `:id` route param).
-- **`components/SortableListItem.tsx`** — a single draggable, indented list
+- **`components/SortableTodoList.tsx`** — a single draggable, indented list
   item row with complete checkbox, delete, and collapse controls.
 - **`components/RouteDisplay.tsx`** — a breadcrumb derived from the current
   hash route (e.g. `/todo/1` → Home > 1; `/todo/1/create-list-item` →
