@@ -78,18 +78,34 @@ const ListItemDetail = (props: TodoListProps) => {
   };
 
   return (
-    <div className="p-4">
-      {/* <RouteDisplay /> */}
-      <div className="mb-4">
-        {listItem.parentId ? (
-          <Link to={`/todo/${listItem.todoListId}`} className="text-blue-600 hover:underline">
-            ← Back to Todo List ({listItem.parentTitle})
+    <div>
+      <div className="p-4">
+        {/* <RouteDisplay /> */}
+        <div className="mb-4">
+          {listItem.parentId ? (
+            <Link to={`/todo/${listItem.todoListId}`} className="text-blue-600 hover:underline">
+              ← Back to Todo List ({listItem.parentTitle})
+            </Link>
+          ) : (
+            <Link to="/" className="text-blue-600 hover:underline">
+              ← Back to All Lists
+            </Link>
+          )}
+        </div>
+
+        {/* Link to create a sub‑item under this item */}
+        <div className="mb-4">
+          <Link
+            // The CreateListItem component expects the parent ID in a query
+            // parameter named `parent`.  Previously this link used `parentId`,
+            // which caused the component to fall back to creating a top‑level
+            // item.  Align the query key with the component's expectation.
+            to={`/todo/${listItem.todoListId}/create-list-item?parent=${listItem.id}`}
+            className="btn-primary"
+          >
+            Create Sub‑Item
           </Link>
-        ) : (
-          <Link to="/" className="text-blue-600 hover:underline">
-            ← Back to All Lists
-          </Link>
-        )}
+        </div>
       </div>
 
       <div className="border p-6 rounded-lg bg-card">

@@ -17,12 +17,23 @@ export interface ListItem {
   todoListId?: number;
 }
 
+/**
+ * Props for creating a new list item. `todoListId` is required; `parentId`
+ * is optional and indicates that the new item should be created as a
+ * sub‑item of the given parent.
+ */
 interface CreateListItemProps {
   todoListId: number;
+  parentId?: number | null;
 }
 
-export default function CreateListItem({ todoListId }: CreateListItemProps) {
+export default function CreateListItem({ todoListId, parentId }: CreateListItemProps) {
   const navigate = useNavigate();
+  // If a parentId is not supplied via props we fall back to reading the
+  // query string. This allows the detail view to link directly to this form.
+  const searchParams = new URLSearchParams(window.location.search);
+  const inferredParentId = searchParams.get('parent');
+
   const [type, setType] = useState<ListItemType>('LIST_ITEM');
   const [title, setTitle] = useState('');
   const [itemText, setItemText] = useState('');
@@ -39,11 +50,16 @@ export default function CreateListItem({ todoListId }: CreateListItemProps) {
         type,
         position: Number(position),
         todoListId,
+        // Include parentId if this is a sub-item. The API accepts null for
+        // top-level items.
+        parentId: parentId ?? (inferredParentId ? Number(inferredParentId) : null),
       };
       if (type === 'LIST_ITEM') {
         payload.itemText = itemText.trim();
       }
       await axios.post('/api/list-items', payload);
+      // After creation, refresh the current list view.  The caller is
+      // responsible for passing the appropriate todoListId.
       navigate(`/todo/${todoListId}`);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
