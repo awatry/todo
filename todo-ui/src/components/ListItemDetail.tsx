@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 // --- Type Definitions ---
 
 export interface ListItem {
-  id: string;
+  id: number;
   title: string;
   position: number;
   type: 'SECTION' | 'LIST_ITEM';
@@ -31,15 +31,32 @@ const ListItemDetail = (props: TodoListProps) => {
   const [listItem, setListItem] = useState<ListItem | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+
+  // Form state for editing (only title, itemText, and complete are editable)
+  const [editTitle, setEditTitle] = useState('');
+  const [editItemText, setEditItemText] = useState('');
+  const [editComplete, setEditComplete] = useState(false);
+  const [editPosition, setEditPosition] = useState(1);
 
   useEffect(() => {
     const fetchListItem = async () => {
       if (!props.itemId) return;
+
+      console.warn('fetchListItem start');
+
       try {
         setLoading(true);
         setError(null);
         const response = await axios.get<ListItem>(`/api/list-items/${props.itemId}`);
+        console.warn('Retrieved data: ', response.data);
         setListItem(response.data);
+
+        // Initialize edit form with current values (but position is not editable)
+        setEditTitle(response.data.title || '');
+        setEditItemText(response.data.itemText || '');
+        setEditComplete(response.data.complete || false);
+        setEditPosition(response.data.position);
       } catch (err) {
         if (err instanceof Error) {
           setError(err.message);
@@ -47,14 +64,89 @@ const ListItemDetail = (props: TodoListProps) => {
       } finally {
         setLoading(false);
       }
+      console.warn('fetchListItem end');
     };
 
     fetchListItem();
   }, [props.itemId]);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!listItem) return <p>No list item found.</p>;
+  let editing = isEditing;
+  const setEditing = function (newValue: boolean) {
+    editing = newValue;
+    setIsEditing(newValue);
+  };
+
+  // Handle saving changes via PUT request
+  const handleSave = async () => {
+    try {
+      if (listItem == null) {
+        setError('Failed to update null list item.');
+        return;
+      }
+
+      console.warn('handleSave');
+
+      setEditing(false);
+
+      const payload: Partial<ListItem> = {
+        id: listItem?.id,
+        todoListId: listItem?.todoListId,
+        type: listItem?.type,
+        title: editTitle.trim(),
+        itemText: editItemText.trim() || undefined,
+        complete: editComplete,
+        position: editPosition,
+      };
+
+      // Only include itemText if type is LIST_ITEM and it's provided
+      if (listItem?.type === 'LIST_ITEM' && editItemText.trim()) {
+        payload.itemText = editItemText.trim();
+      }
+
+      await axios.put(`/api/list-items/${listItem.id}`, payload);
+      setError(null);
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response) {
+        setError(`Failed to update list item: ${err.response.data?.message ?? err.message}`);
+      } else {
+        setError(
+          `Failed to update list item: ${err instanceof Error ? err.message : 'Unknown error'}`
+        );
+      }
+      setEditing(true); // Re-enable editing on failure
+    }
+  };
+
+  // Handle canceling edit (reset form to current state)
+  const handleCancel = () => {
+    console.warn('handleCancel');
+    if (listItem) {
+      setEditTitle(listItem.title || '');
+      setEditItemText(listItem.itemText || '');
+      setEditComplete(listItem.complete || false);
+      setEditPosition(listItem.position);
+    }
+    setEditing(false);
+  };
+
+  // Start editing mode when clicking on the title field
+  const startEdit = () => {
+    if (editing) {
+      return;
+    }
+    console.warn('startEdit');
+    if (listItem) {
+      setEditTitle(listItem.title || '');
+      setEditItemText(listItem.itemText || '');
+      setEditComplete(listItem.complete || false);
+      setEditPosition(listItem.position);
+
+      //Always set parentId,
+    }
+    //Always set listItemType
+
+    setEditing(true);
+  };
 
   const renderSubItems = (items: ListItem[], depth: number) => {
     return (
@@ -77,6 +169,9 @@ const ListItemDetail = (props: TodoListProps) => {
     );
   };
 
+  if (listItem == null) {
+    return null;
+  }
   return (
     <div>
       <div className="p-4">
@@ -109,42 +204,91 @@ const ListItemDetail = (props: TodoListProps) => {
       </div>
 
       <div className="border p-6 rounded-lg bg-card">
-        <h1 className="text-2xl font-bold mb-4">
-          {listItem.type === 'SECTION' ? 'Section' : 'List Item'}: {listItem.title}
-        </h1>
-        <div className="space-y-2">
-          {listItem.type !== 'SECTION' && listItem.complete !== undefined && (
-            <p>
-              <strong>Complete:</strong> {listItem.complete}
-            </p>
-          )}
-          {listItem.itemText && (
-            <p>
-              <strong>Text:</strong> {listItem.itemText}
-            </p>
-          )}
-          <p>
-            <strong>Parent ID:</strong> {listItem.parentId ?? 'None'}
-          </p>
-          <p>
-            <strong>Todo List ID:</strong> {listItem.todoListId}
-          </p>
-          <p>
-            <strong>Created At:</strong> {listItem.createdAt}
-          </p>
-          <p>
-            <strong>Updated At:</strong> {listItem.updatedAt}
-          </p>
-        </div>
-
-        <div className="mt-8">
-          <h2 className="text-xl font-semibold mb-4">Sub-items</h2>
-          {listItem.subItems && listItem.subItems.length > 0 ? (
-            renderSubItems(listItem.subItems, 0)
+        <h1 className="text-2xl font-bold mb-4" onClick={startEdit}>
+          {listItem.type === 'SECTION' ? 'Section' : 'List Item'}:
+          {!isEditing ? (
+            listItem.title
           ) : (
-            <p className="text-gray-500">No sub-items.</p>
+            <>
+              <input
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSave();
+                }}
+                className="border p-2 rounded"
+              />{' '}
+            </>
           )}
-        </div>
+        </h1>
+        {isEditing && (
+          <div className="space-y-2">
+            <p>
+              <strong>Complete:</strong>{' '}
+              {listItem.type !== 'SECTION' && (
+                <input
+                  type="checkbox"
+                  checked={editComplete}
+                  onChange={(e) => setEditComplete(e.target.checked)}
+                />
+              )}
+            </p>
+            {listItem.type === 'LIST_ITEM' && (
+              <div className="flex gap-4 items-start">
+                <div className="flex items-center gap-2 flex-1">
+                  <strong>Text:</strong>{' '}
+                  <input
+                    type="text"
+                    value={editItemText}
+                    onChange={(e) => setEditItemText(e.target.value)}
+                    placeholder="Enter item text (optional)"
+                    className="border p-2 rounded flex-1"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {!isEditing && (
+          <div className="space-y-2">
+            {listItem.type !== 'SECTION' && listItem.complete !== undefined && (
+              <p>
+                <strong>Complete:</strong> {listItem.complete}
+              </p>
+            )}
+            {listItem.itemText && (
+              <p>
+                <strong>Text:</strong>
+                <span onClick={startEdit}>{listItem.itemText}</span>
+              </p>
+            )}
+            <p>
+              <strong>Parent ID:</strong> {listItem.parentId ?? 'None'}
+            </p>
+          </div>
+        )}
+
+        {isEditing && (
+          <>
+            <button className="btn-primary" onClick={handleSave}>
+              Save
+            </button>
+            <button className="btn-cancel" onClick={handleCancel}>
+              Cancel
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="mt-8">
+        <h2 className="text-xl font-semibold mb-4">Sub-items</h2>
+        {listItem.subItems && listItem.subItems.length > 0 ? (
+          renderSubItems(listItem.subItems, 0)
+        ) : (
+          <p className="text-gray-500">No sub-items.</p>
+        )}
       </div>
 
       <style>{`
