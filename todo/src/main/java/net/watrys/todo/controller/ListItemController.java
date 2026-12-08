@@ -182,4 +182,15 @@ public class ListItemController implements ListItemApi {
 
         return ResponseEntity.ok(dto);
     }
+
+    @Override
+    @PutMapping("/{id}/toggle-completion")
+    public ResponseEntity<Void> toggleListItemCompletion(Long id) {
+
+        net.watrys.todo.model.ListItem savedItem = repository.getReferenceById(id);
+        savedItem.setComplete(!savedItem.getComplete());
+        repository.save(savedItem);
+
+        return ResponseEntity.ok(null);
+    }
 }

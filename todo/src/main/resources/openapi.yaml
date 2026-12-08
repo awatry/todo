@@ -351,3 +351,22 @@ paths:
         '404':
           description: List item not found
 
+  /api/list-items/{id}/toggle-completion:
+    put:
+      summary: Toggle completion status of a todo list item
+      tags:
+        - "ListItem"
+      operationId: toggleListItemCompletion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: The unique identifier of the list item
+      responses:
+        '200':
+          description: Todo list item updated successfully.
+        '400':
+          description: Invalid request body
