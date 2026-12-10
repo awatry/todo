@@ -39,35 +39,35 @@ const ListItemDetail = (props: TodoListProps) => {
   const [editComplete, setEditComplete] = useState(false);
   const [editPosition, setEditPosition] = useState(1);
 
-  useEffect(() => {
-    const fetchListItem = async () => {
-      if (!props.itemId) return;
+  const fetchListItem = async (itemId: number) => {
+    if (!itemId) return;
 
-      console.warn('fetchListItem start');
+    console.warn('fetchListItem start');
 
-      try {
-        setLoading(true);
-        setError(null);
-        const response = await axios.get<ListItem>(`/api/list-items/${props.itemId}`);
-        console.warn('Retrieved data: ', response.data);
-        setListItem(response.data);
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await axios.get<ListItem>(`/api/list-items/${itemId}`);
+      console.warn('Retrieved data: ', response.data);
+      setListItem(response.data);
 
-        // Initialize edit form with current values (but position is not editable)
-        setEditTitle(response.data.title || '');
-        setEditItemText(response.data.itemText || '');
-        setEditComplete(response.data.complete || false);
-        setEditPosition(response.data.position);
-      } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
-        }
-      } finally {
-        setLoading(false);
+      // Initialize edit form with current values (but position is not editable)
+      setEditTitle(response.data.title || '');
+      setEditItemText(response.data.itemText || '');
+      setEditComplete(response.data.complete || false);
+      setEditPosition(response.data.position);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
       }
-      console.warn('fetchListItem end');
-    };
+    } finally {
+      setLoading(false);
+    }
+    console.warn('fetchListItem end');
+  };
 
-    fetchListItem();
+  useEffect(() => {
+    fetchListItem(Number(props.itemId));
   }, [props.itemId]);
 
   let editing = isEditing;
@@ -104,6 +104,10 @@ const ListItemDetail = (props: TodoListProps) => {
       }
 
       await axios.put(`/api/list-items/${listItem.id}`, payload);
+
+      // Refetch the list item from the API to get the updated state
+      fetchListItem(listItem.id);
+
       setError(null);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response) {
@@ -115,6 +119,15 @@ const ListItemDetail = (props: TodoListProps) => {
       }
       setEditing(true); // Re-enable editing on failure
     }
+  };
+
+  const toggleCompleted = async () => {
+    if (listItem == null) {
+      return;
+    }
+    await axios.put(`/api/list-items/${listItem.id}/toggle-completion`);
+    // Refetch the list item from the API to get the updated state
+    fetchListItem(listItem.id);
   };
 
   // Handle canceling edit (reset form to current state)
@@ -255,15 +268,14 @@ const ListItemDetail = (props: TodoListProps) => {
           <div className="space-y-2">
             {listItem.type !== 'SECTION' && listItem.complete !== undefined && (
               <p>
-                <strong>Complete:</strong> {listItem.complete}
+                <strong>Complete:</strong>
+                <input type="checkbox" checked={editComplete} onChange={toggleCompleted} />
               </p>
             )}
-            {listItem.itemText && (
-              <p>
-                <strong>Text:</strong>
-                <span onClick={startEdit}>{listItem.itemText}</span>
-              </p>
-            )}
+            <p>
+              <strong>Text:</strong>
+              <span onClick={startEdit}>{listItem.itemText ? listItem.itemText : 'None'}</span>
+            </p>
             <p>
               <strong>Parent ID:</strong> {listItem.parentId ?? 'None'}
             </p>

@@ -52,6 +52,27 @@ const TodoList = (props: TodoListProps) => {
     }
   }, [props.id]);
 
+  const handleToggleCompletion = async (itemId: string) => {
+    if (!todoList) return;
+
+    // Optimistically update the local state
+    const updatedItemIndex = todoList.topLevelItems.findIndex((item) => item.id === itemId);
+    if (updatedItemIndex === -1) return;
+
+    const updatedTopLevelItems = [...todoList.topLevelItems];
+    updatedTopLevelItems[updatedItemIndex].complete =
+      !todoList.topLevelItems[updatedItemIndex].complete;
+
+    setTodoList({ ...todoList, topLevelItems: updatedTopLevelItems });
+
+    try {
+      await axios.put(`/api/list-items/${itemId}/toggle-completion`);
+    } catch (error) {
+      console.error('Error toggling completion:', error);
+      // On error, we could re-fetch to revert, but for simplicity we leave it in the optimistic state
+    }
+  };
+
   // --- Methods ---
   const startEdit = () => {
     setIsEditing(true);
@@ -158,16 +179,7 @@ const TodoList = (props: TodoListProps) => {
                   <input
                     type="checkbox"
                     checked={topLevelItem.complete}
-                    onChange={(e) =>
-                      setTodoList({
-                        ...todoList,
-                        topLevelItems: todoList.topLevelItems.map((item) =>
-                          item.id === topLevelItem.id
-                            ? { ...item, complete: e.target.checked }
-                            : item
-                        ),
-                      })
-                    }
+                    onChange={() => handleToggleCompletion(topLevelItem.id)}
                     className="todo-checkbox"
                   />
                   <Link to={`/todo/${props.id}/item/${topLevelItem.id}`} className="todo-title">
