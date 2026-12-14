@@ -204,10 +204,6 @@ const ListItemDetail = (props: TodoListProps) => {
         {/* Link to create a sub‑item under this item */}
         <div className="mb-4">
           <Link
-            // The CreateListItem component expects the parent ID in a query
-            // parameter named `parent`.  Previously this link used `parentId`,
-            // which caused the component to fall back to creating a top‑level
-            // item.  Align the query key with the component's expectation.
             to={`/todo/${listItem.todoListId}/create-list-item?parent=${listItem.id}`}
             className="btn-primary"
           >

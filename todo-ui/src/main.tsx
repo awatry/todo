@@ -3,7 +3,7 @@ import SortableTodoList from '@/components/SortableTodoList';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import axios from 'axios';
-import { HashRouter, Routes, Route, Link, useParams } from 'react-router';
+import { HashRouter, Routes, Route, Link, useParams, useSearchParams } from 'react-router';
 import TodoList from '@/components/TodoList';
 import CreateTodoList from '@/components/CreateTodoList';
 import CreateListItem from '@/components/CreateListItem';
@@ -129,10 +129,15 @@ function ListItemRoute() {
 
 function CreateListItemRoute() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   return (
     <div>
       <RouteDisplay />
-      <CreateListItem todoListId={Number(id)} />
+      <CreateListItem
+        todoListId={Number(id)}
+        parentId={searchParams.get('parent') ? Number(searchParams.get('parent')!) : null}
+      />
     </div>
   );
 }

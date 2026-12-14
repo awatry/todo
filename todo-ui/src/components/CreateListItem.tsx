@@ -19,21 +19,15 @@ export interface ListItem {
 
 /**
  * Props for creating a new list item. `todoListId` is required; `parentId`
- * is optional and indicates that the new item should be created as a
- * sub‑item of the given parent.
+ * is optional (number for sub-items, null/undefined for top-level items).
  */
 interface CreateListItemProps {
   todoListId: number;
-  parentId?: number | null;
+  parentId?: number | null | undefined;
 }
 
 export default function CreateListItem({ todoListId, parentId }: CreateListItemProps) {
   const navigate = useNavigate();
-  // If a parentId is not supplied via props we fall back to reading the
-  // query string. This allows the detail view to link directly to this form.
-  const searchParams = new URLSearchParams(window.location.search);
-  const inferredParentId = searchParams.get('parent');
-
   const [type, setType] = useState<ListItemType>('LIST_ITEM');
   const [title, setTitle] = useState('');
   const [itemText, setItemText] = useState('');
@@ -50,9 +44,8 @@ export default function CreateListItem({ todoListId, parentId }: CreateListItemP
         type,
         position: Number(position),
         todoListId,
-        // Include parentId if this is a sub-item. The API accepts null for
-        // top-level items.
-        parentId: parentId ?? (inferredParentId ? Number(inferredParentId) : null),
+        // Include parentId if this is a sub-item. The API accepts null for top-level items.
+        ...(parentId && { parentId }),
       };
       if (type === 'LIST_ITEM') {
         payload.itemText = itemText.trim();
