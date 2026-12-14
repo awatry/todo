@@ -130,6 +130,28 @@ const ListItemDetail = (props: TodoListProps) => {
     fetchListItem(listItem.id);
   };
 
+  const handleDelete = async () => {
+    if (!listItem) {
+      return;
+    }
+
+    try {
+      await axios.delete(`/api/list-items/${listItem.id}`);
+
+      // On success, navigate back to the todo list
+      const parentUrl = listItem.parentTitle ? `/todo/${listItem.todoListId}` : '/';
+      window.location.href = parentUrl;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response) {
+        setError(`Failed to delete list item: ${err.response.data?.message ?? err.message}`);
+      } else {
+        setError(
+          `Failed to delete list item: ${err instanceof Error ? err.message : 'Unknown error'}`
+        );
+      }
+    }
+  };
+
   // Handle canceling edit (reset form to current state)
   const handleCancel = () => {
     console.warn('handleCancel');
@@ -268,6 +290,14 @@ const ListItemDetail = (props: TodoListProps) => {
                 <input type="checkbox" checked={editComplete} onChange={toggleCompleted} />
               </p>
             )}
+            <div className="flex gap-2 items-center">
+              <span>
+                <strong>Delete:</strong>
+              </span>
+              <button className="btn-danger" onClick={handleDelete}>
+                Delete this item
+              </button>
+            </div>
             <p>
               <strong>Text:</strong>
               <span onClick={startEdit}>{listItem.itemText ? listItem.itemText : 'None'}</span>
