@@ -231,6 +231,9 @@ const ListItemDetail = (props: TodoListProps) => {
           >
             Create Sub‑Item
           </Link>
+          <button className="btn-danger" onClick={handleDelete}>
+            Delete this item
+          </button>
         </div>
       </div>
 
@@ -290,14 +293,6 @@ const ListItemDetail = (props: TodoListProps) => {
                 <input type="checkbox" checked={editComplete} onChange={toggleCompleted} />
               </p>
             )}
-            <div className="flex gap-2 items-center">
-              <span>
-                <strong>Delete:</strong>
-              </span>
-              <button className="btn-danger" onClick={handleDelete}>
-                Delete this item
-              </button>
-            </div>
             <p>
               <strong>Text:</strong>
               <span onClick={startEdit}>{listItem.itemText ? listItem.itemText : 'None'}</span>
