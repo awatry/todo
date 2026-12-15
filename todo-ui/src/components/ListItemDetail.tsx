@@ -213,8 +213,11 @@ const ListItemDetail = (props: TodoListProps) => {
         {/* <RouteDisplay /> */}
         <div className="mb-4">
           {listItem.parentId ? (
-            <Link to={`/todo/${listItem.todoListId}`} className="text-blue-600 hover:underline">
-              ← Back to Todo List ({listItem.parentTitle})
+            <Link
+              to={`/todo/${listItem.todoListId}/item/${listItem.parentId}`}
+              className="text-blue-600 hover:underline"
+            >
+              ← Back to Parent Item ({listItem.parentTitle})
             </Link>
           ) : (
             <Link to="/" className="text-blue-600 hover:underline">
@@ -298,7 +301,10 @@ const ListItemDetail = (props: TodoListProps) => {
               <span onClick={startEdit}>{listItem.itemText ? listItem.itemText : 'None'}</span>
             </p>
             <p>
-              <strong>Parent ID:</strong> {listItem.parentId ?? 'None'}
+              <strong>List ID:</strong> {listItem.todoListId}
+            </p>
+            <p>
+              <strong>Parent Item ID:</strong> {listItem.parentId ?? 'None'}
             </p>
           </div>
         )}
