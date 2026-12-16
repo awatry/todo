@@ -121,12 +121,13 @@ const ListItemDetail = (props: TodoListProps) => {
     }
   };
 
-  const toggleCompleted = async () => {
+  const toggleCompleted = async (itemId?: number) => {
     if (listItem == null) {
       return;
     }
-    await axios.put(`/api/list-items/${listItem.id}/toggle-completion`);
-    // Refetch the list item from the API to get the updated state
+
+    // Otherwise, toggle the main list item's completion
+    await axios.put(`/api/list-items/${itemId}/toggle-completion`);
     fetchListItem(listItem.id);
   };
 
@@ -192,7 +193,11 @@ const ListItemDetail = (props: TodoListProps) => {
               <h3 className="section-title">{item.title}</h3>
             ) : (
               <div className="todo-item-content">
-                <input type="checkbox" checked={item.complete ?? false} readOnly />
+                <input
+                  type="checkbox"
+                  checked={item.complete ?? false}
+                  onChange={() => toggleCompleted(item.id)}
+                />
                 <span className="todo-title">{item.title}</span>
                 {item.itemText && <p className="item-text">{item.itemText}</p>}
               </div>
@@ -293,7 +298,11 @@ const ListItemDetail = (props: TodoListProps) => {
             {listItem.type !== 'SECTION' && listItem.complete !== undefined && (
               <p>
                 <strong>Complete:</strong>
-                <input type="checkbox" checked={editComplete} onChange={toggleCompleted} />
+                <input
+                  type="checkbox"
+                  checked={editComplete}
+                  onChange={() => toggleCompleted(listItem.id)}
+                />
               </p>
             )}
             <p>
