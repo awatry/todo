@@ -104,13 +104,7 @@ public class TodoListController implements TodoListApi {
 
         if (entity.getTopLevelItems() != null) {
             List<ListItem> topLevelItems = entity.getTopLevelItems().stream()
-                    .map(ei -> {
-                        ListItem li = new ListItem(ei.getTitle(), ei.getPosition(), entityTypeToDtoType(ei.getType()));
-                        li.setComplete(ei.getComplete());
-                        li.setId(ei.getId());
-                        li.setItemText(ei.getItemText());
-                        return li;
-                    })
+                    .map(this::entityItemToDtoCollectionItem)
                     .toList();
             ci.setTopLevelItems(topLevelItems);
         }
@@ -124,6 +118,21 @@ public class TodoListController implements TodoListApi {
             ci.setUpdatedAt(OffsetDateTime.ofInstant(entity.getUpdatedAt(), ZoneId.systemDefault()));
         }
         return ci;
+    }
+
+    private ListItem entityItemToDtoCollectionItem(net.watrys.todo.model.ListItem ei) {
+        ListItem li = new ListItem(ei.getTitle(), ei.getPosition(), entityTypeToDtoType(ei.getType()));
+        li.setComplete(ei.getComplete());
+        li.setId(ei.getId());
+        li.setItemText(ei.getItemText());
+        li.setParentId(ei.getParentId());
+        if (ei.getSubItems() != null) {
+            List<ListItem> subItems = ei.getSubItems().stream()
+                    .map(this::entityItemToDtoCollectionItem)
+                    .toList();
+            li.setSubItems(subItems);
+        }
+        return li;
     }
 
     static ListItemType entityTypeToDtoType(net.watrys.todo.model.ListItem.ItemType entityType) {
