@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ReactNode } from 'react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router';
 
@@ -9,10 +9,10 @@ export interface TodoItem {
   id: number;
   type: 'SECTION' | 'LIST_ITEM';
   title: string;
-  complete: boolean /* Relevant for LIST_ITEM items */;
-  itemText: string /* Relevant for LIST_ITEM items */;
-  parentId: number | null;
-  subItems: TodoItem[] | null;
+  complete?: boolean /* Relevant for LIST_ITEM items */;
+  itemText?: string /* Relevant for LIST_ITEM items */;
+  parentId?: number;
+  subItems?: TodoItem[];
 }
 
 /** Represents the entire todo list structure. */
@@ -112,6 +112,28 @@ const TodoList = (props: TodoListProps) => {
     }
   };
 
+  const renderItem = (item: TodoItem): ReactNode => {
+    return (
+      <li key={item.id} className="todo-item">
+        {item.type === 'SECTION' ? (
+          <h3 className="section-title">{item.title}</h3>
+        ) : (
+          <div className="todo-item-content">
+            <input
+              type="checkbox"
+              checked={item.complete}
+              onChange={() => handleToggleCompletion(item.id)}
+              className="todo-checkbox"
+            />
+            <Link to={`/todo/${props.id}/item/${item.id}`} className="todo-title">
+              {item.title}
+            </Link>
+          </div>
+        )}
+      </li>
+    );
+  };
+
   const handleDelete = async () => {
     if (!todoList) return;
 
@@ -172,25 +194,7 @@ const TodoList = (props: TodoListProps) => {
 
       {todoList.topLevelItems && (
         <ul className="todo-list-items">
-          {todoList.topLevelItems.map((topLevelItem) => (
-            <li key={topLevelItem.id} className="todo-item">
-              {topLevelItem.type === 'SECTION' ? (
-                <h3 className="section-title">{topLevelItem.title}</h3>
-              ) : (
-                <div className="todo-item-content">
-                  <input
-                    type="checkbox"
-                    checked={topLevelItem.complete}
-                    onChange={() => handleToggleCompletion(topLevelItem.id)}
-                    className="todo-checkbox"
-                  />
-                  <Link to={`/todo/${props.id}/item/${topLevelItem.id}`} className="todo-title">
-                    {topLevelItem.title}
-                  </Link>
-                </div>
-              )}
-            </li>
-          ))}
+          {todoList.topLevelItems.map((topLevelItem) => renderItem(topLevelItem))}
         </ul>
       )}
 
