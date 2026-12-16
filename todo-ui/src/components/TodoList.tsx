@@ -6,16 +6,18 @@ import { Link, useNavigate } from 'react-router';
 
 /** Represents a single task or section item in the todo list. */
 export interface TodoItem {
-  id: string;
+  id: number;
   type: 'SECTION' | 'LIST_ITEM';
   title: string;
   complete: boolean /* Relevant for LIST_ITEM items */;
   itemText: string /* Relevant for LIST_ITEM items */;
+  parentId: number | null;
+  subItems: TodoItem[] | null;
 }
 
 /** Represents the entire todo list structure. */
 export interface TodoListData {
-  id: string;
+  id: number;
   title: string;
   topLevelItems: TodoItem[];
 }
@@ -52,7 +54,7 @@ const TodoList = (props: TodoListProps) => {
     }
   }, [props.id]);
 
-  const handleToggleCompletion = async (itemId: string) => {
+  const handleToggleCompletion = async (itemId: number) => {
     if (!todoList) return;
 
     // Optimistically update the local state
