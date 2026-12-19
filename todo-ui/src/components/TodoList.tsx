@@ -116,7 +116,15 @@ const TodoList = (props: TodoListProps) => {
     return (
       <li key={item.id} className="todo-item">
         {item.type === 'SECTION' ? (
-          <h3 className="section-title">{item.title}</h3>
+          <h3 className="section-title">
+            {/*
+            TODO: Should sections be links?
+            Need to at least be able to create items within.
+            */}
+            <Link to={`/todo/${props.id}/item/${item.id}`} className="todo-title">
+              {item.title}
+            </Link>
+          </h3>
         ) : (
           <div className="todo-item-content">
             <input
